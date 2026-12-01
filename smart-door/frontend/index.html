@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Smart Door Access</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- ===== ACCESS PAGE ===== -->
+        <div id="access-page" class="page active">
+            <div class="header">
+                <div class="lock-icon" id="lock-icon">🔒</div>
+                <h1>Smart Door Access</h1>
+                <p class="subtitle">Face Recognition Security System</p>
+            </div>
+
+            <div class="card" id="scan-section">
+                <p class="instruction">Position your face in front of the camera and press the button below to verify your identity.</p>
+                
+                <div class="camera-container" id="camera-container" style="display: none;">
+                    <video id="camera-preview" autoplay playsinline></video>
+                    <canvas id="camera-canvas" style="display: none;"></canvas>
+                    <div class="camera-overlay">
+                        <div class="face-guide"></div>
+                    </div>
+                    <div class="scanning-indicator" id="scanning-indicator" style="display: none;">
+                        <div class="scan-line"></div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" id="btn-start-scan" onclick="startFaceScan()">
+                    <span class="btn-icon">📷</span>
+                    Start Face Scan
+                </button>
+                
+                <button class="btn btn-secondary" id="btn-capture" style="display: none;" onclick="captureFace()">
+                    <span class="btn-icon">✓</span>
+                    Verify My Face
+                </button>
+
+                <button class="btn btn-outline" id="btn-cancel" style="display: none;" onclick="cancelScan()">
+                    Cancel
+                </button>
+            </div>
+
+            <!-- Result display -->
+            <div class="card result-card" id="result-section" style="display: none;">
+                <div class="result-icon" id="result-icon"></div>
+                <h2 id="result-title"></h2>
+                <p id="result-message"></p>
+                <button class="btn btn-outline" onclick="resetAccessPage()">Try Again</button>
+            </div>
+
+            <div class="footer">
+                <a href="#" onclick="showPage('admin-login')">Admin Panel</a>
+            </div>
+        </div>
+
+        <!-- ===== ADMIN LOGIN PAGE ===== -->
+        <div id="admin-login" class="page">
+            <div class="header">
+                <h1>🔐 Admin Login</h1>
+                <p class="subtitle">Authorized personnel only</p>
+            </div>
+
+            <div class="card">
+                <div class="form-group">
+                    <label for="admin-username">Username</label>
+                    <input type="text" id="admin-username" placeholder="Enter username" autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="admin-password">Password</label>
+                    <input type="password" id="admin-password" placeholder="Enter password" autocomplete="current-password">
+                </div>
+                <button class="btn btn-primary" onclick="adminLogin()">Login</button>
+                <div class="error-message" id="login-error" style="display: none;"></div>
+            </div>
+
+            <div class="footer">
+                <a href="#" onclick="showPage('access-page')">← Back to Access</a>
+            </div>
+        </div>
+
+        <!-- ===== ADMIN DASHBOARD ===== -->
+        <div id="admin-dashboard" class="page">
+            <div class="header">
+                <h1>⚙️ Admin Dashboard</h1>
+                <p class="subtitle" id="admin-welcome">Welcome, admin</p>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="tab-nav">
+                <button class="tab-btn active" onclick="switchTab('register-tab')">Register User</button>
+                <button class="tab-btn" onclick="switchTab('users-tab')">Users</button>
+                <button class="tab-btn" onclick="switchTab('logs-tab')">Access Logs</button>
+                <button class="tab-btn" onclick="switchTab('status-tab')">Door Status</button>
+                <button class="tab-btn" onclick="switchTab('qr-tab')">Door QR Code</button>
+            </div>
+
+            <!-- Register User Tab -->
+            <div id="register-tab" class="tab-content active">
+                <div class="card">
+                    <h3>Register New User</h3>
+                    <div class="form-group">
+                        <label for="register-name">Full Name</label>
+                        <input type="text" id="register-name" placeholder="Enter person's name">
+                    </div>
+                    
+                    <div class="camera-container" id="register-camera-container" style="display: none;">
+                        <video id="register-camera-preview" autoplay playsinline></video>
+                        <canvas id="register-camera-canvas" style="display: none;"></canvas>
+                        <div class="camera-overlay">
+                            <div class="face-guide"></div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" id="btn-register-camera" onclick="startRegisterCamera()">
+                        <span class="btn-icon">📷</span>
+                        Open Camera
+                    </button>
+                    <button class="btn btn-secondary" id="btn-register-capture" style="display: none;" onclick="captureAndRegister()">
+                        <span class="btn-icon">✓</span>
+                        Capture & Register
+                    </button>
+                    
+                    <div id="register-result" style="display: none;" class="result-inline"></div>
+                </div>
+            </div>
+
+            <!-- Users Tab -->
+            <div id="users-tab" class="tab-content">
+                <div class="card">
+                    <h3>Registered Users</h3>
+                    <div id="users-list" class="list-container">
+                        <p class="empty-state">Loading users...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Access Logs Tab -->
+            <div id="logs-tab" class="tab-content">
+                <div class="card">
+                    <h3>Access History</h3>
+                    <button class="btn btn-outline btn-sm" onclick="loadAccessLogs()">Refresh</button>
+                    <div id="logs-list" class="list-container">
+                        <p class="empty-state">Loading logs...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Door Status Tab -->
+            <div id="status-tab" class="tab-content">
+                <div class="card">
+                    <h3>Door Control</h3>
+                    <div class="door-status-display">
+                        <div class="status-icon" id="door-status-icon">🔒</div>
+                        <p class="status-text" id="door-status-text">Checking...</p>
+                    </div>
+                    <div class="door-controls">
+                        <button class="btn btn-success" onclick="remoteDoorControl('unlock')">🔓 Unlock Door</button>
+                        <button class="btn btn-danger" onclick="remoteDoorControl('lock')">🔒 Lock Door</button>
+                    </div>
+                    <button class="btn btn-outline btn-sm" onclick="checkDoorStatus()">Refresh Status</button>
+                </div>
+            </div>
+
+            <!-- Door QR Code Tab -->
+            <div id="qr-tab" class="tab-content">
+                <div class="card" style="text-align: center;">
+                    <h3>Entrance QR Code</h3>
+                    <p class="instruction">Display or print this QR code outside the miniature house door. Visitors scan it to open the face verification page.</p>
+
+                    <div style="margin: 20px 0;">
+                        <img id="qr-image" src="/api/qr-code" alt="Door Access QR Code" style="max-width: 220px; border-radius: 12px; border: 4px solid var(--gray-200); box-shadow: var(--shadow);">
+                    </div>
+
+                    <div class="form-group" style="text-align: left;">
+                        <label for="custom-qr-url">Public / Tunnel URL (optional)</label>
+                        <input type="text" id="custom-qr-url" placeholder="e.g. https://xxxx.loca.lt">
+                        <small style="color: var(--gray-500); display: block; margin-top: 4px;">Leave empty to use the current host, or paste your ngrok / localtunnel HTTPS link for smartphones.</small>
+                    </div>
+
+                    <div style="display: flex; gap: 8px;">
+                        <button class="btn btn-primary" onclick="generateDoorQR()">🔄 Update QR</button>
+                        <button class="btn btn-outline" onclick="openQRInNewTab()">↗️ Open Fullscreen</button>
+                    </div>
+
+                    <p id="qr-target-text" style="font-size: 0.8rem; color: var(--gray-500); margin-top: 12px; word-break: break-all;"></p>
+                </div>
+            </div>
+
+            <div class="footer">
+                <a href="#" onclick="adminLogout()">Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

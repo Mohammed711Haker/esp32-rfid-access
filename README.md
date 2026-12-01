@@ -1,4 +1,15 @@
-# ESP32 RFID Access System
+# IoT Course Projects (ESP32)
+
+This repository holds the ESP32 projects for the IoT course:
+
+| Folder | Project | Where it was run |
+|---|---|---|
+| [`src/`](src) + [`wokwi/`](wokwi) | ESP32 RFID access system (MFRC522, LEDs, buzzer) | Wokwi simulator and real hardware |
+| [`smart-door/`](smart-door) | Smart Door: QR code + face recognition (FastAPI, OpenCV, ESP32 servo, Blynk) | See its README |
+
+---
+
+# 1. ESP32 RFID Access System
 
 An IoT course project simulated in Wokwi: an ESP32 reads an RFID card (MFRC522) and compares its UID with one authorized UID.
 

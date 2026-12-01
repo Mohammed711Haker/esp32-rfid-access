@@ -1,0 +1,7 @@
+.env
+__pycache__/
+*.pyc
+*.db
+cloudflared.exe
+venv/
+backend/face_data/
