@@ -229,3 +229,4 @@ python test_esp32_communication.py
 - `.env` is **not** included (it holds local keys and tokens). Copy `.env.example` to `.env` at the project root and fill in your own values.
 - The local database file (`smartdoor.db`), Python cache files and `cloudflared.exe` are not included. The tables are created automatically when the backend starts.
 - Before uploading the firmware, replace the Wi-Fi, Blynk and `API_SECRET` placeholders in `esp32/smart_door.ino` with your own values and never commit them.
+- **Database:** by default the backend uses a local SQLite file (`database/smartdoor.db`), created automatically. PostgreSQL is optional: uncomment `DATABASE_URL` in `.env` only if a PostgreSQL server is running.
